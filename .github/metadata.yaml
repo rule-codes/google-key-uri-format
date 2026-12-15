@@ -1,0 +1,2 @@
+description: Use this package when a server provisions a one-time password key for an authenticator app as an otpauth URI, the Key Uri Format Google documents for Google Authenticator, or reads one back.
+class: standard
