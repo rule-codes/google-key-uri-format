@@ -4,7 +4,7 @@ public import Google
 internal import IETF_RFC_3986
 internal import IETF_RFC_4648
 
-extension Google.KeyUriFormat {
+extension Google.Key.URI.Format {
     public struct Key: Hashable, Sendable {
         public let kind: Kind
         public let label: Label
@@ -31,7 +31,7 @@ extension Google.KeyUriFormat {
     }
 }
 
-extension Google.KeyUriFormat.Key {
+extension Google.Key.URI.Format.Key {
     public static let period: Duration = .seconds(30)
 
     public var text: String {
@@ -53,7 +53,7 @@ extension Google.KeyUriFormat.Key {
         return "otpauth://\(type)/\(label)?" + parameters.joined(separator: "&")
     }
 
-    public init(_ text: some StringProtocol) throws(Google.KeyUriFormat.Error) {
+    public init(_ text: some StringProtocol) throws(Google.Key.URI.Format.Error) {
         let text = String(text)
         guard text.hasPrefix("otpauth://") else { throw .scheme }
         let rest = text.dropFirst("otpauth://".count)
@@ -69,18 +69,18 @@ extension Google.KeyUriFormat.Key {
                 parameters[String(parts[0])] = parts.count == 2 ? Self.decoded(parts[1]) : ""
             }
         }
-        let label: Google.KeyUriFormat.Label
+        let label: Google.Key.URI.Format.Label
         if let colon = rawLabel.firstIndex(of: ":") {
             let account = rawLabel[rawLabel.index(after: colon)...].drop { $0 == " " }
-            label = try Google.KeyUriFormat.Label(issuer: String(rawLabel[..<colon]), account: String(account))
+            label = try Google.Key.URI.Format.Label(issuer: String(rawLabel[..<colon]), account: String(account))
         } else {
-            label = try Google.KeyUriFormat.Label(account: rawLabel)
+            label = try Google.Key.URI.Format.Label(account: rawLabel)
         }
         guard let encodedSecret = parameters["secret"] else { throw .missingParameter("secret") }
         guard let secret = IETF.RFC.`4648`.Base32.decode(encodedSecret.uppercased(), strictness: .lenient) else {
             throw .invalidParameter("secret")
         }
-        let kind: Google.KeyUriFormat.Kind
+        let kind: Google.Key.URI.Format.Kind
         switch type {
         case "totp":
             var period = Self.period
@@ -98,12 +98,12 @@ extension Google.KeyUriFormat.Key {
         default:
             throw .kind(type)
         }
-        var algorithm = Google.KeyUriFormat.Algorithm.sha1
+        var algorithm = Google.Key.URI.Format.Algorithm.sha1
         if let text = parameters["algorithm"] {
-            guard let value = Google.KeyUriFormat.Algorithm(rawValue: text) else { throw .invalidParameter("algorithm") }
+            guard let value = Google.Key.URI.Format.Algorithm(rawValue: text) else { throw .invalidParameter("algorithm") }
             algorithm = value
         }
-        var digits = Google.KeyUriFormat.Digits.six
+        var digits = Google.Key.URI.Format.Digits.six
         if let text = parameters["digits"] {
             switch text {
             case "6": digits = .six
