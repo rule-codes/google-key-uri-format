@@ -13,23 +13,23 @@
 
         @Test
         func `Key init by hand`() throws {
-            let label = try Google.Key.URI.Format.Label(issuer: "Example", account: "alice")
-            Self.record("Google.Key.URI.Format.Key.init(kind:label:secret:issuer:algorithm:digits:)", expected: 0) {
+            let label = try Google.KeyUriFormat.Label(issuer: "Example", account: "alice")
+            Self.record("Google.KeyUriFormat.Key.init(kind:label:secret:issuer:algorithm:digits:)", expected: 0) {
                 Benchmark.consume(
-                    Google.Key.URI.Format.Key(kind: .totp(period: .seconds(30)), label: label, secret: Self.keySecret)
+                    Google.KeyUriFormat.Key(kind: .totp(period: .seconds(30)), label: label, secret: Self.keySecret)
                 )
             }
         }
 
         @Test
         func `Key text by hand`() throws {
-            let key = Google.Key.URI.Format.Key(
+            let key = Google.KeyUriFormat.Key(
                 kind: .totp(period: .seconds(30)),
                 label: try .init(issuer: "Example", account: "alice"),
                 secret: Self.keySecret
             )
             // CEILING: The text is built from percent-encoded and Base32 strings joined together; each piece is one heap string.
-            Self.record("Google.Key.URI.Format.Key.text", expected: 16) {
+            Self.record("Google.KeyUriFormat.Key.text", expected: 16) {
                 Benchmark.consume(key.text)
             }
         }
@@ -37,8 +37,8 @@
         @Test
         func `Key parse by hand`() {
             // CEILING: The parse splits the text into strings and decodes the secret; each piece is one heap value.
-            Self.record("Google.Key.URI.Format.Key.init(_:)", expected: 19) {
-                do { Benchmark.consume(try Google.Key.URI.Format.Key(Self.keyText)) } catch { Benchmark.consume(0) }
+            Self.record("Google.KeyUriFormat.Key.init(_:)", expected: 19) {
+                do { Benchmark.consume(try Google.KeyUriFormat.Key(Self.keyText)) } catch { Benchmark.consume(0) }
             }
         }
     }

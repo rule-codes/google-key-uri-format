@@ -25,13 +25,13 @@ Class: standard.
 
 ### Google_Key_Uri_Format
 
-- `Google.Key.URI.Format` (enum)
-- `Google.Key.URI.Format.Algorithm` (enum)
-- `Google.Key.URI.Format.Digits` (enum)
-- `Google.Key.URI.Format.Error` (enum)
-- `Google.Key.URI.Format.Key` (struct)
-- `Google.Key.URI.Format.Kind` (enum)
-- `Google.Key.URI.Format.Label` (struct)
+- `Google.KeyUriFormat` (enum)
+- `Google.KeyUriFormat.Algorithm` (enum)
+- `Google.KeyUriFormat.Digits` (enum)
+- `Google.KeyUriFormat.Error` (enum)
+- `Google.KeyUriFormat.Key` (struct)
+- `Google.KeyUriFormat.Kind` (enum)
+- `Google.KeyUriFormat.Label` (struct)
 
 ## Laws
 
