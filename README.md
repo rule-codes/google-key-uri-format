@@ -1,8 +1,10 @@
 # google-key-uri-format
 
-Use this package when a server provisions a one-time password key for an authenticator app as an otpauth URI, the Key Uri Format Google documents for Google Authenticator, or reads one back.
+Google's Key Uri Format for one-time password secrets (otpauth).
 
 Class: standard.
+
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
 
 ## Install
 
