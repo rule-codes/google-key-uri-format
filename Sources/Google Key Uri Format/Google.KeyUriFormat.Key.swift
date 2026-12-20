@@ -119,10 +119,10 @@ extension Google.KeyUriFormat.Key {
     }
 
     static func encoded(_ text: String) -> String {
-        String(decoding: IETF.RFC.`3986`.percentEncode(Swift.Array(text.utf8)), as: UTF8.self)
+        String(decoding: IETF.RFC.`3986`.percentEncode(text.utf8), as: UTF8.self)
     }
 
     static func decoded(_ text: some StringProtocol) -> String {
-        String(decoding: IETF.RFC.`3986`.percentDecode(Swift.Array(text.utf8)), as: UTF8.self)
+        String(decoding: IETF.RFC.`3986`.percentDecode(text.utf8), as: UTF8.self)
     }
 }
