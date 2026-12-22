@@ -43,6 +43,12 @@ extension `Google.KeyUriFormat Tests` {
     }
 
     @Test
+    func `a label without an issuer is the account alone`() throws {
+        let text = "otpauth://totp/alice?secret=JBSWY3DPEHPK3PXP&algorithm=SHA1&digits=6&period=30"
+        #expect(try Google.KeyUriFormat.Key(text).text == text)
+    }
+
+    @Test
     func `hotp needs a counter and the type is totp or hotp`() {
         #expect(throws: Google.KeyUriFormat.Error.missingParameter("counter")) {
             try Google.KeyUriFormat.Key("otpauth://hotp/a?secret=JBSWY3DPEHPK3PXP")

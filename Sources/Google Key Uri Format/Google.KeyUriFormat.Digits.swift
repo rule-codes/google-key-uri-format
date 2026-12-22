@@ -1,7 +1,7 @@
 public import Google
 
 extension Google.KeyUriFormat {
-    @frozen public enum Digits: Hashable, Sendable, CaseIterable {
+    @frozen public enum Digits: Hashable, CaseIterable {
         case six
         case eight
     }
