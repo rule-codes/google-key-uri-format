@@ -20,11 +20,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/google", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-4648", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
             name: "Google Key Uri Format",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Google", package: "google"),

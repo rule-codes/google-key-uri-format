@@ -3,31 +3,17 @@ public import Byte
 public import Google
 internal import IETF_RFC_3986
 internal import IETF_RFC_4648
+internal import Product_Macro
 
 extension Google.KeyUriFormat {
+    @Memberwise
     public struct Key: Hashable, Sendable {
         public let kind: Kind
         public let label: Label
         public let secret: [Byte]
-        public let issuer: String?
-        public let algorithm: Algorithm
-        public let digits: Digits
-
-        public init(
-            kind: Kind,
-            label: Label,
-            secret: [Byte],
-            issuer: String? = nil,
-            algorithm: Algorithm = .sha1,
-            digits: Digits = .six
-        ) {
-            self.kind = kind
-            self.label = label
-            self.secret = secret
-            self.issuer = issuer
-            self.algorithm = algorithm
-            self.digits = digits
-        }
+        @Default(nil) public let issuer: String?
+        @Default(Algorithm.sha1) public let algorithm: Algorithm
+        @Default(Digits.six) public let digits: Digits
     }
 }
 
