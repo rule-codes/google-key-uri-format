@@ -1,5 +1,5 @@
 public import Google
 
 extension Google {
-    @frozen public enum KeyUriFormat {}
+    public enum KeyUriFormat {}
 }
