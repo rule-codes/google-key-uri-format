@@ -18,7 +18,7 @@ extension Google.KeyUriFormat {
 }
 
 extension Google.KeyUriFormat.Key {
-    public static let period: Duration = .seconds(30)
+    public static let period = Google.KeyUriFormat.Period()
 
     public var text: String {
         var parameters = ["secret=" + Self.base32(secret)]
@@ -29,7 +29,7 @@ extension Google.KeyUriFormat.Key {
         switch kind {
         case .totp(let period):
             type = "totp"
-            parameters.append("period=\(period.components.seconds)")
+            parameters.append("period=\(period.seconds)")
 
         case .hotp(let counter):
             type = "hotp"
@@ -43,22 +43,18 @@ extension Google.KeyUriFormat.Key {
         let text = String(text)
         guard text.hasPrefix("otpauth://") else { throw .scheme }
         let rest = text.dropFirst("otpauth://".count)
-        guard let slash = rest.firstIndex(of: "/") else { throw .label }
-        let type = String(rest[..<slash])
-        let afterType = rest[rest.index(after: slash)...]
-        let query = afterType.firstIndex(of: "?")
-        let rawLabel = Self.decoded(afterType[..<(query ?? afterType.endIndex)])
+        let path = rest.drop { $0 != "/" }
+        guard !path.isEmpty else { throw .label }
+        let type = String(rest.prefix { $0 != "/" })
+        let rawLabel = Self.decoded(path.dropFirst().prefix { $0 != "?" })
         var parameters: [String: String] = [:]
-        if let query {
-            for pair in afterType[afterType.index(after: query)...].split(separator: "&") {
-                let parts = pair.split(separator: "=", maxSplits: 1)
-                parameters[String(parts[0])] = parts.count == 2 ? Self.decoded(parts[1]) : ""
-            }
+        for pair in path.drop(while: { $0 != "?" }).dropFirst().split(separator: "&") {
+            parameters[String(pair.prefix { $0 != "=" })] = Self.decoded(pair.drop { $0 != "=" }.dropFirst())
         }
         let label: Google.KeyUriFormat.Label
-        if let colon = rawLabel.firstIndex(of: ":") {
-            let account = rawLabel[rawLabel.index(after: colon)...].drop { $0 == " " }
-            label = try Google.KeyUriFormat.Label(issuer: String(rawLabel[..<colon]), account: String(account))
+        if rawLabel.contains(":") {
+            let account = rawLabel.drop { $0 != ":" }.dropFirst().drop { $0 == " " }
+            label = try Google.KeyUriFormat.Label(issuer: String(rawLabel.prefix { $0 != ":" }), account: String(account))
         } else {
             label = try Google.KeyUriFormat.Label(account: rawLabel)
         }
@@ -71,8 +67,8 @@ extension Google.KeyUriFormat.Key {
         case "totp":
             var period = Self.period
             if let text = parameters["period"] {
-                guard let seconds = Int64(text), seconds > 0 else { throw .invalidParameter("period") }
-                period = .seconds(seconds)
+                guard let seconds = Int64(text) else { throw .invalidParameter("period") }
+                period = try Google.KeyUriFormat.Period(seconds: seconds)
             }
             kind = .totp(period: period)
 

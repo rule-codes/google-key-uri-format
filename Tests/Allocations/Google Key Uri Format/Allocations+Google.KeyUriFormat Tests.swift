@@ -6,17 +6,15 @@
     import Testing
 
     extension Allocations {
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let keyText = "otpauth://totp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP&issuer=Example"
-        // WHY: never mutated after init; the count reads it so the call is not folded at compile time.
-        nonisolated(unsafe) static let keySecret: [Byte] = Array(1...10).map { Byte(bitPattern: $0) }
+        static let keyText = "otpauth://totp/Example:alice@google.com?secret=JBSWY3DPEHPK3PXP&issuer=Example"
+        static let keySecret: [Byte] = Array(1...10).map { Byte(bitPattern: $0) }
 
         @Test
         func `Key init by hand`() throws {
             let label = try Google.KeyUriFormat.Label(issuer: "Example", account: "alice")
             Self.record("Google.KeyUriFormat.Key.init(kind:label:secret:issuer:algorithm:digits:)", expected: 0) {
                 Benchmark.consume(
-                    Google.KeyUriFormat.Key(kind: .totp(period: .seconds(30)), label: label, secret: Self.keySecret)
+                    Google.KeyUriFormat.Key(kind: .totp(period: .init()), label: label, secret: Self.keySecret)
                 )
             }
         }
@@ -24,7 +22,7 @@
         @Test
         func `Key text by hand`() throws {
             let key = Google.KeyUriFormat.Key(
-                kind: .totp(period: .seconds(30)),
+                kind: .totp(period: .init()),
                 label: try .init(issuer: "Example", account: "alice"),
                 secret: Self.keySecret
             )
